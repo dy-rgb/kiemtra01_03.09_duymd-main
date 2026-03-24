@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .breadcrumb {
+            margin-bottom: 20px;
+        }
+        
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+        
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .stat-card .number {
+            font-size: 2.5em;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .stat-card .label {
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .error-box {
+            background: #fee;
+            border-left: 4px solid #f44;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            color: #c33;
+        }
+        
+        .products-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        
+        .product-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .product-brand {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            white-space: nowrap;
+        }
+        
+        .product-specs {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .product-specs .spec {
+            margin-bottom: 5px;
+        }
+        
+        .product-specs .spec-label {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            margin-bottom: 15px;
+        }
+        
+        .price {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .stock {
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .stock.in-stock {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .stock.low-stock {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .stock.out-of-stock {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .update-form {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            align-items: end;
+        }
+        
+        .form-group input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: #f44;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #d33;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8em;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .empty-state .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            margin-top: 40px;
+        }
+        
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>👷 Staff Dashboard</h1>
+        <p>{{ title }}</p>
+    </div>
+    
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">🏠 Home</a>
+        </div>
+        
+        {% if errors.general %}
+            <div class="error-box">
+                ❌ {{ errors.general }}
+            </div>
+        {% endif %}
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number">{{ total_laptops }}</div>
+                <div class="label">Laptops</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ total_mobiles }}</div>
+                <div class="label">Mobiles</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ total_laptops|add:total_mobiles }}</div>
+                <div class="label">Total Products</div>
+            </div>
+        </div>
+        
+        <!-- LAPTOPS SECTION -->
+        <div class="products-section">
+            <h2 class="section-title">💻 Laptops</h2>
+            
+            {% if errors.laptop %}
+                <div class="error-box">
+                    Service unavailable: {{ errors.laptop }}
+                </div>
+            {% endif %}
+            
+            {% if products.laptops %}
+                <div class="products-grid">
+                    {% for laptop in products.laptops %}
+                        <div class="product-card">
+                            <div class="product-header">
+                                <div>
+                                    <div class="product-name">{{ laptop.name }}</div>
+                                </div>
+                                <div class="product-brand">{{ laptop.brand }}</div>
+                            </div>
+                            
+                            <div class="product-specs">
+                                <div class="spec">
+                                    <span class="spec-label">💰 Price:</span>
+                                    <span>${{ laptop.price }}</span>
+                                </div>
+                                <div class="spec">
+                                    <span class="spec-label">🖥️ CPU:</span>
+                                    <span>{{ laptop.cpu }}</span>
+                                </div>
+                                <div class="spec">
+                                    <span class="spec-label">⚙️ RAM:</span>
+                                    <span>{{ laptop.ram }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="product-footer">
+                                <div class="price">${{ laptop.price }}</div>
+                                <div class="stock {% if laptop.stock_quantity > 10 %}in-stock{% elif laptop.stock_quantity > 0 %}low-stock{% else %}out-of-stock{% endif %}">
+                                    📦 {{ laptop.stock_quantity }} in stock
+                                </div>
+                            </div>
+                            
+                            <div class="update-form">
+                                <h4>Update Stock</h4>
+                                <div class="form-group">
+                                    <input type="number" class="new-quantity-laptop-{{ laptop.id }}" value="{{ laptop.stock_quantity }}" min="0" placeholder="New quantity">
+                                    <button class="btn btn-primary btn-small" onclick="updateStock('laptop', {{ laptop.id }})">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="icon">📭</div>
+                    <p>No laptops available</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- MOBILES SECTION -->
+        <div class="products-section">
+            <h2 class="section-title">📱 Mobile Phones</h2>
+            
+            {% if errors.mobile %}
+                <div class="error-box">
+                    Service unavailable: {{ errors.mobile }}
+                </div>
+            {% endif %}
+            
+            {% if products.mobiles %}
+                <div class="products-grid">
+                    {% for mobile in products.mobiles %}
+                        <div class="product-card">
+                            <div class="product-header">
+                                <div>
+                                    <div class="product-name">{{ mobile.name }}</div>
+                                </div>
+                                <div class="product-brand">{{ mobile.brand }}</div>
+                            </div>
+                            
+                            <div class="product-specs">
+                                <div class="spec">
+                                    <span class="spec-label">💰 Price:</span>
+                                    <span>${{ mobile.price }}</span>
+                                </div>
+                                <div class="spec">
+                                    <span class="spec-label">🔋 Battery:</span>
+                                    <span>{{ mobile.battery }}</span>
+                                </div>
+                                <div class="spec">
+                                    <span class="spec-label">📺 Screen:</span>
+                                    <span>{{ mobile.screen }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="product-footer">
+                                <div class="price">${{ mobile.price }}</div>
+                                <div class="stock {% if mobile.stock_quantity > 10 %}in-stock{% elif mobile.stock_quantity > 0 %}low-stock{% else %}out-of-stock{% endif %}">
+                                    📦 {{ mobile.stock_quantity }} in stock
+                                </div>
+                            </div>
+                            
+                            <div class="update-form">
+                                <h4>Update Stock</h4>
+                                <div class="form-group">
+                                    <input type="number" class="new-quantity-mobile-{{ mobile.id }}" value="{{ mobile.stock_quantity }}" min="0" placeholder="New quantity">
+                                    <button class="btn btn-primary btn-small" onclick="updateStock('mobile', {{ mobile.id }})">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="icon">📭</div>
+                    <p>No mobiles available</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="footer">
+        <a href="/">← Back to Gateway</a>
+    </div>
+    
+    <script>
+        function updateStock(serviceType, productId) {
+            const quantityClass = `.new-quantity-${serviceType}-${productId}`;
+            const newQuantity = document.querySelector(quantityClass).value;
+            
+            if (newQuantity === '' || isNaN(newQuantity)) {
+                alert('Please enter a valid quantity');
+                return;
+            }
+            
+            fetch('/gateway/staff/update-stock/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    service_type: serviceType,
+                    product_id: productId,
+                    quantity: parseInt(newQuantity)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`✓ Stock updated successfully!\nNew quantity: ${newQuantity}`);
+                } else {
+                    alert(`✗ Error: ${data.error}`);
+                }
+            })
+            .catch(error => {
+                alert(`✗ Request failed: ${error}`);
+            });
+        }
+        
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</body>
+</html>

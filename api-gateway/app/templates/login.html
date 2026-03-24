@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .login-left {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .login-left h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+        
+        .login-left p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            line-height: 1.8;
+        }
+        
+        .login-right {
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .login-header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .login-header h1 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .login-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #f5f6fa;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .login-type-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+        
+        .login-type-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e4e8;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 0.9em;
+        }
+        
+        .remember-forgot a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .remember-forgot a:hover {
+            text-decoration: underline;
+        }
+        
+        .form-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.05em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .login-btn:active {
+            transform: translateY(0);
+        }
+        
+        .signup-text {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 0.95em;
+        }
+        
+        .signup-text a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .signup-text a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            background: #fee;
+            border-left: 4px solid #f44;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            color: #c33;
+            font-size: 0.95em;
+            display: none;
+        }
+        
+        .back-home {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .back-home a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9em;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .back-home a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .login-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-left {
+                padding: 40px 30px;
+                display: none;
+            }
+            
+            .login-right {
+                padding: 40px 30px;
+            }
+            
+            .login-header h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-left">
+            <h2>Chào mừng</h2>
+            <p>Đăng nhập vào hệ thống quản lý bán hàng của chúng tôi</p>
+            <p style="margin-top: 30px; opacity: 0.8;">Quản lý kho hàng, đơn hàng và khách hàng một cách hiệu quả</p>
+        </div>
+        
+        <div class="login-right">
+            <div class="login-header">
+                <h1>Đăng Nhập</h1>
+            </div>
+            
+            <div id="errorMessage" class="error-message"></div>
+            
+            <div class="login-type-selector">
+                <button class="login-type-btn active" onclick="setLoginType('staff')">👷 Nhân viên</button>
+                <button class="login-type-btn" onclick="setLoginType('customer')">🛍️ Khách hàng</button>
+            </div>
+            
+            <form id="loginForm" method="POST">
+                <input type="hidden" id="loginType" name="login_type" value="staff">
+                
+                <div class="form-group">
+                    <label for="username">Tên đăng nhập / Email</label>
+                    <input type="text" id="username" name="username" placeholder="Nhập tên đăng nhập hoặc email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input type="password" id="password" name="password" placeholder="Nhập mật khẩu" required>
+                </div>
+                
+                <div class="remember-forgot">
+                    <label style="display: flex; align-items: center;">
+                        <input type="checkbox" name="remember" style="margin: 0; margin-right: 5px;">
+                        Nhớ mật khẩu
+                    </label>
+                    <a href="#forgot">Quên mật khẩu?</a>
+                </div>
+                
+                <button type="submit" class="login-btn">Đăng Nhập</button>
+            </form>
+            
+            <div class="signup-text">
+                Chưa có tài khoản? <a href="#signup">Đăng ký ngay</a>
+            </div>
+            
+            <div class="back-home">
+                <a href="/">← Quay lại trang chủ</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const loginTypeButtons = document.querySelectorAll('.login-type-btn');
+        const loginTypeInput = document.getElementById('loginType');
+        
+        function setLoginType(type) {
+            loginTypeInput.value = type;
+            loginTypeButtons.forEach(btn => {
+                if (btn.textContent.includes(type === 'staff' ? '👷' : '🛍️')) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            errorMessage.style.display = 'none';
+        }
+        
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginType = loginTypeInput.value;
+            
+            // Validate inputs
+            if (!username || !password) {
+                showError('Vui lòng nhập tên đăng nhập và mật khẩu');
+                return;
+            }
+            
+            // Simulate login (in real app, this would call a backend API)
+            try {
+                // For demo purposes, we'll accept demo credentials
+                if (loginType === 'staff') {
+                    if (username.toLowerCase() === 'admin' && password === 'admin123') {
+                        // Store session
+                        sessionStorage.setItem('user_type', 'staff');
+                        sessionStorage.setItem('username', username);
+                        window.location.href = '/gateway/staff/';
+                    } else {
+                        showError('Tên đăng nhập hoặc mật khẩu không chính xác');
+                    }
+                } else {
+                    if (username.toLowerCase() === 'customer' && password === 'customer123') {
+                        sessionStorage.setItem('user_type', 'customer');
+                        sessionStorage.setItem('username', username);
+                        window.location.href = '/gateway/customer/';
+                    } else {
+                        showError('Tên đăng nhập hoặc mật khẩu không chính xác');
+                    }
+                }
+            } catch (error) {
+                showError('Có lỗi xảy ra. Vui lòng thử lại sau.');
+            }
+        });
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+version: '3.9'
+
+services:
+  # ============================================
+  # DATABASES
+  # ============================================
+  
+  # PostgreSQL for Laptop and Mobile services
+  db-postgres:
+    image: postgres:15-alpine
+    container_name: db-postgres
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-postgres.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecommerce-network
+
+  # MySQL for Staff and Customer services
+  db-mysql:
+    image: mysql:8.0
+    container_name: db-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: staff_db
+      MYSQL_USER: ecommerce_user
+      MYSQL_PASSWORD: ecommerce_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init-mysql.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecommerce-network
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+
+  # ============================================
+  # MICROSERVICES
+  # ============================================
+  
+  # API Gateway (Frontend)
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      DEBUG: "True"
+      ALLOWED_HOSTS: "*"
+      SECRET_KEY: "django-insecure-gateway-key"
+    depends_on:
+      - laptop-service
+      - mobile-service
+      - staff-service
+      - customer-service
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Laptop Service (PostgreSQL)
+  laptop-service:
+    build:
+      context: ./laptop-service
+      dockerfile: Dockerfile
+    container_name: laptop-service
+    ports:
+      - "8001:8000"
+    environment:
+      DEBUG: "True"
+      ALLOWED_HOSTS: "*"
+      SECRET_KEY: "django-insecure-laptop-key"
+      DB_ENGINE: "django.db.backends.postgresql"
+      DB_NAME: "laptop_db"
+      DB_USER: "postgres"
+      DB_PASSWORD: "postgres"
+      DB_HOST: "db-postgres"
+      DB_PORT: "5432"
+    depends_on:
+      db-postgres:
+        condition: service_healthy
+    volumes:
+      - ./laptop-service:/app
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Mobile Service (PostgreSQL)
+  mobile-service:
+    build:
+      context: ./mobile-service
+      dockerfile: Dockerfile
+    container_name: mobile-service
+    ports:
+      - "8002:8000"
+    environment:
+      DEBUG: "True"
+      ALLOWED_HOSTS: "*"
+      SECRET_KEY: "django-insecure-mobile-key"
+      DB_ENGINE: "django.db.backends.postgresql"
+      DB_NAME: "mobile_db"
+      DB_USER: "postgres"
+      DB_PASSWORD: "postgres"
+      DB_HOST: "db-postgres"
+      DB_PORT: "5432"
+    depends_on:
+      db-postgres:
+        condition: service_healthy
+    volumes:
+      - ./mobile-service:/app
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Staff Service (MySQL)
+  staff-service:
+    build:
+      context: ./staff-service
+      dockerfile: Dockerfile
+    container_name: staff-service
+    ports:
+      - "8003:8000"
+    environment:
+      DEBUG: "True"
+      ALLOWED_HOSTS: "*"
+      SECRET_KEY: "django-insecure-staff-key"
+      DB_ENGINE: "django.db.backends.mysql"
+      DB_NAME: "staff_db"
+      DB_USER: "ecommerce_user"
+      DB_PASSWORD: "ecommerce_pass"
+      DB_HOST: "db-mysql"
+      DB_PORT: "3306"
+    depends_on:
+      db-mysql:
+        condition: service_healthy
+    volumes:
+      - ./staff-service:/app
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Customer Service (MySQL)
+  customer-service:
+    build:
+      context: ./customer-service
+      dockerfile: Dockerfile
+    container_name: customer-service
+    ports:
+      - "8004:8000"
+    environment:
+      DEBUG: "True"
+      ALLOWED_HOSTS: "*"
+      SECRET_KEY: "django-insecure-customer-key"
+      DB_ENGINE: "django.db.backends.mysql"
+      DB_NAME: "customer_db"
+      DB_USER: "ecommerce_user"
+      DB_PASSWORD: "ecommerce_pass"
+      DB_HOST: "db-mysql"
+      DB_PORT: "3306"
+    depends_on:
+      db-mysql:
+        condition: service_healthy
+    volumes:
+      - ./customer-service:/app
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Redis (Optional - for caching/sessions)
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+# ============================================
+# VOLUMES
+# ============================================
+volumes:
+  postgres_data:
+    driver: local
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+
+# ============================================
+# NETWORKS
+# ============================================
+networks:
+  ecommerce-network:
+    driver: bridge
